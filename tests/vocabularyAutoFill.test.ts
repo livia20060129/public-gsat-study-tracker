@@ -1,3 +1,4 @@
+import { loadCeecCoreTranslations } from '../src/study/ceecCoreTranslations.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -17,6 +18,8 @@ function word(text = 'ability'): EnglishReviewWordEntry { return { id: 'stable',
 function record(entry: EnglishReviewWordEntry): StudyRecord {
   return { date: '2026-10-24', items: [{ id: 'review', type: 'englishVocabInteractive', done: false, minutes: '15', required: false, f: { words: [entry] } }] };
 }
+
+await loadCeecCoreTranslations();
 
 test('the compiled official list and licensed translations have complete, internally valid indices', () => {
   assert.equal(Object.keys(CEEC_VOCABULARY).length, 6191);

@@ -181,3 +181,23 @@ test('the bounded PKCE fetch preserves unrelated requests and never exposes priv
   assert.equal(calls.length, 2);
   assert.ok(!googleAuthErrorMessage({ code: 'unknown', message: 'private-provider-secret' }).includes('private-provider-secret'));
 });
+
+
+test('a failed device snapshot prevents leaving the saved public draft', async () => {
+  const f = fixture();
+  await assert.rejects(beginGoogleAuthentication({ ...f.options, beforeRedirect: async () => { throw new Error('backup unavailable'); } }), error => {
+    assert.ok(error instanceof GoogleAuthDraftError);
+    assert.match(googleAuthErrorMessage(error), /裝置備份/);
+    assert.doesNotMatch(googleAuthErrorMessage(error), /登入驗證資料/);
+    return true;
+  });
+  assert.equal(f.redirects.length, 0);
+  assert.equal(f.storage.values.has(GOOGLE_AUTH_INTENT_KEY), false);
+});
+
+test('an account change during the device snapshot cannot redirect a different account', async () => {
+  const f = fixture(); let user: string | null = null;
+  await assert.rejects(beginGoogleAuthentication({ ...f.options, currentUserId: () => user,
+    beforeRedirect: async () => { user = 'another-account'; } }));
+  assert.equal(f.redirects.length, 0);
+});

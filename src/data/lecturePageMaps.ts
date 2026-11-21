@@ -1,3 +1,4 @@
+import { BIOLOGY_MASTERY_UPPER_TITLE } from './naturalMaterialPageMaps.ts';
 export type LecturePageMapRow = readonly [number, number, string, string?];
 
 export const CHEMISTRY_NAVIGATOR_MATERIAL = '領航';
@@ -6,6 +7,7 @@ export const PHYSICS_COMEBACK_MATERIAL = '逆轉勝';
 export const MATH_GRAND_SLAM_MATERIAL = '新大滿貫';
 
 export const LECTURE_IDENTIFIERS = {
+  biologyMasteryUpper: 'GSAT-JINGTONG-BIO-UPPER',
   chemistryNavigator: 'GSAT-CHEM-LINGHANG',
   physicsAdvantage: 'GSAT-PHYS-YOUSHI',
   englishWeeklyPlan: 'GSAT-ENG-WEEKPLAN',
@@ -33,6 +35,7 @@ export function lectureIdentifierMatch(value: unknown): LectureIdentifierMatch |
   if (matches(LECTURE_IDENTIFIERS.chemistryNavigator)) return { kind: 'natural', subject: '化學', material: CHEMISTRY_NAVIGATOR_MATERIAL };
   if (matches(LECTURE_IDENTIFIERS.physicsAdvantage)) return { kind: 'natural', subject: '物理', material: PHYSICS_ADVANTAGE_MATERIAL };
   if (matches(LECTURE_IDENTIFIERS.physicsComeback)) return { kind: 'natural', subject: '物理', material: PHYSICS_COMEBACK_MATERIAL };
+  if (matches(LECTURE_IDENTIFIERS.biologyMasteryUpper)) return { kind: 'natural', subject: '生物', material: BIOLOGY_MASTERY_UPPER_TITLE };
   if (matches(LECTURE_IDENTIFIERS.biologyNewKey)) return { kind: 'natural', subject: '生物', material: '新關鍵' };
   if (matches(LECTURE_IDENTIFIERS.chemistryNewKey)) return { kind: 'natural', subject: '化學', material: '新關鍵' };
   if (matches(LECTURE_IDENTIFIERS.physicsNewKey)) return { kind: 'natural', subject: '物理', material: '新關鍵' };

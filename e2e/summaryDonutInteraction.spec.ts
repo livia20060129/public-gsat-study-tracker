@@ -50,7 +50,7 @@ for (const width of [1280, 390]) {
     await expect(page.locator('#completedItemsTitle')).toHaveText('本週完成項目｜英文');
     await page.getByRole('tab', { name: '月', exact: true }).click();
     await expect(page.locator('#completedItemsTitle')).toHaveText('本月完成項目｜英文');
-    await overlay.evaluate(node => node.getAnimations().forEach(animation => animation.finish()));
+    // A period change removes the old return graphic before the new chart morphs.
     await expect(overlay).toHaveCount(0);
     await page.getByRole('button', { name: '顯示全部科目', exact: true }).click();
     await expect(page.locator('#completedItemsTitle')).toHaveText('本月完成項目');

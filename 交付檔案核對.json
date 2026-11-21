@@ -1,119 +1,539 @@
 {
-  "version": "171.6.0-public.66",
+  "version": "171.6.0-public.67",
   "baseRepository": "livia20060129/gsat-study-tracker-public",
-  "baseCommit": "239051d59afb9fcbb922ca3480a4ab4b13ab589e",
-  "sourceFileCount": 22,
+  "baseCommit": "b551632b9654c12ac869cabeb09fe9f6545bad6e",
+  "sourceFileCount": 106,
   "deletePaths": [],
   "files": [
     {
+      "path": ".github/workflows/deploy.yml",
+      "sha256": "f78de899150920821cc931439da351239fbcf3ea883903bf58560ca1947505d7",
+      "bytes": 8677
+    },
+    {
       "path": "LATEST_UPDATE.md",
-      "sha256": "0b091f2ac104badb4c06107dae220f847fd3c162c2b0290bba27d847fa79447e",
-      "bytes": 93700
+      "sha256": "c2535914e0a600e64a9088964e072005f8228687850269408adf7da55aa6a1a8",
+      "bytes": 100483
+    },
+    {
+      "path": "PWA.md",
+      "sha256": "7e64dc22786efe32d9bab676eb3f7b86bf1f5164dba5515ba892b99c4b8fc495",
+      "bytes": 3274
     },
     {
       "path": "README.md",
-      "sha256": "d06beba47c0083293b49f81347da097a46c9742ec6516904675e7c0565d374f8",
-      "bytes": 42053
+      "sha256": "d00dbee827ddecce5b277a4f2893227ffcdbe845503687eb325628c9b3d55dfc",
+      "bytes": 44083
+    },
+    {
+      "path": "e2e/biologyMasteryPageMap.spec.ts",
+      "sha256": "c5f07ac64020493061bdc86e445957d61a91c99e00f017b46aca32ff89df578b",
+      "bytes": 3776
+    },
+    {
+      "path": "e2e/desktopWindowFrame.spec.ts",
+      "sha256": "56ee50633846df58c2dc01de6b04adb20fecb04ba6131efdee1112a872f43a4e",
+      "bytes": 8820
+    },
+    {
+      "path": "e2e/googleAccountAuth.spec.ts",
+      "sha256": "a81316b114ef9d88a5afd25c2a9d6ef74344a8429c6c5e7e9793585673709232",
+      "bytes": 20317
+    },
+    {
+      "path": "e2e/helpers/siteNavigation.ts",
+      "sha256": "7e5df94d39601f40c39cce24edb314615ad3c626b31253fab48209dc5af2e799",
+      "bytes": 2121
+    },
+    {
+      "path": "e2e/homepageLayout.spec.ts",
+      "sha256": "90f4b959a39bca6debc3a751683c7528315322bb7977c9fef0acddee00407a98",
+      "bytes": 6581
+    },
+    {
+      "path": "e2e/installableApp.spec.ts",
+      "sha256": "9e59c05fdab52b6e896c75062f784fd73c40a730b49940a68e7a48c7fb84fb05",
+      "bytes": 10188
+    },
+    {
+      "path": "e2e/materialLibrary.spec.ts",
+      "sha256": "bb61f52869d2ab7774b92f680c017e3f559dfac7299f52b1f194cb63123ea2aa",
+      "bytes": 16501
+    },
+    {
+      "path": "e2e/menuSelectionMotion.spec.ts",
+      "sha256": "638b65d1c68e18e099ef1f4f0b1e1974a63eb54c03b0da16f82a88d1d0e073ff",
+      "bytes": 8419
+    },
+    {
+      "path": "e2e/mobileSections.spec.ts",
+      "sha256": "b692fda3599e571a9d07910730a179095fd0800ca553c0e57ea171c191b496f0",
+      "bytes": 10565
+    },
+    {
+      "path": "e2e/navigationConsistency.spec.ts",
+      "sha256": "71f57d86bfa72cf78b95f682d4b689e77b6482b0ffc5bb05489302b438b30350",
+      "bytes": 11739
+    },
+    {
+      "path": "e2e/offlineApp.spec.ts",
+      "sha256": "92c71be0f4ce4f2686a9d248f824e47cc0027b46fd1c0d6617680948aaa0e6c0",
+      "bytes": 27815
+    },
+    {
+      "path": "e2e/pageTransitions.spec.ts",
+      "sha256": "124846b9f99b4f8b484c6688a36a7413ca2b8a34c04d6e60ac42d6be80ff8fbf",
+      "bytes": 11498
+    },
+    {
+      "path": "e2e/pageWidth.spec.ts",
+      "sha256": "311d92b0441b1f09441f53c7420456fd7c7d7fa4772d12dec454949d0ebc2afd",
+      "bytes": 1324
+    },
+    {
+      "path": "e2e/performanceImprovements.spec.ts",
+      "sha256": "1b4ae4cb7423171865869768f1e8ac1993fb73926accd058408cca7643931468",
+      "bytes": 15967
+    },
+    {
+      "path": "e2e/summaryDateMotion.spec.ts",
+      "sha256": "26d94377e095ae191a7daee36d376dcf257e716f0398b6803ba88652c4ed2458",
+      "bytes": 12091
+    },
+    {
+      "path": "e2e/summaryDonutInteraction.spec.ts",
+      "sha256": "fcf1ee5489f53466de5091f31f49ea162a063cd2d8b8b655d762e2f9aae6923e",
+      "bytes": 3336
+    },
+    {
+      "path": "e2e/tracker.spec.ts",
+      "sha256": "9e29b572b5605f42444276e2cd354332c8f99249bb98dcfb52702e1d8ed1b5eb",
+      "bytes": 93891
+    },
+    {
+      "path": "e2e/vocabularyAutoFill.spec.ts",
+      "sha256": "d1343c0b1c2d924872e4376475c6cd59aec3960e77131f481b65ce91f8aba32a",
+      "bytes": 23277
+    },
+    {
+      "path": "e2e/vocabularyLayout.spec.ts",
+      "sha256": "f69b1b7a70ac180aba48047cf78c84164f703af66ae78257776210d6080ee986",
+      "bytes": 10685
+    },
+    {
+      "path": "e2e/vocabularyStars.spec.ts",
+      "sha256": "0430d94b8606e317beb1d6fc86e42e73b231e3a56f412f3b81eb48294bce3fc5",
+      "bytes": 18915
     },
     {
       "path": "index.html",
-      "sha256": "5ed4651eb466915a4883a1d51ca67e4bfa8118bd271bc7655d88270e4d41f671",
-      "bytes": 19076
+      "sha256": "f44a2546cad6574d51a745b2623aeec21d178846d4c39c196c9ba1c75c8170c0",
+      "bytes": 19364
     },
     {
       "path": "material.catalog.html",
-      "sha256": "647e96b86488f447c66e214831f03ab4ea972623fe8d2103e5f1868aa198f6f3",
-      "bytes": 642
+      "sha256": "47ca84ff111c22da1e95b897b1cc17a9aba0ea15dc5f28a6e6edb0cb2febf1c7",
+      "bytes": 1070
     },
     {
       "path": "material.progress.html",
-      "sha256": "80f0e9119dc27464ef31a6c2cae7c968ef230545363d150f61654bc9a0f58f2d",
-      "bytes": 6534
+      "sha256": "49b407564275098105ece84102b4317baba3e2df1d52384e0f038847e4806fd0",
+      "bytes": 6768
     },
     {
       "path": "package-lock.json",
-      "sha256": "ba73b109b1fcf1fe666e88387d92b4d4bbbe904587499d3b8807eabfb303f491",
-      "bytes": 99887
+      "sha256": "836e044fbb4be647b555ae7ddda76ee42c4a2860bdf3f0ec8e499483cda1fdf2",
+      "bytes": 104786
     },
     {
       "path": "package.json",
-      "sha256": "3d97aac33897bf952112229ae6c9d42289fb54e43b78512c2c7ecc5273ef7ba0",
-      "bytes": 1843
+      "sha256": "3ec64e8370c92ae99baac3c5ff3b4975797fc48a67dc2b15d02767a4715264d9",
+      "bytes": 2174
     },
     {
       "path": "public/gpt.prompt.html",
-      "sha256": "7048f278bff70fbf0f8ee7f6d779d032aafa04c50f46cfaec7a92e2fb4d615bb",
-      "bytes": 45057
+      "sha256": "bccdfb7253a9822c9b8effb4e4eeaa15fede9f2e732d00bde5855d2feb3d1b36",
+      "bytes": 48397
+    },
+    {
+      "path": "public/icons/app-192.png",
+      "sha256": "6c97e9993ca211716121141af521b53664f8cca01dc12c4af2dafdce2e31cb28",
+      "bytes": 13964
+    },
+    {
+      "path": "public/icons/app-512.png",
+      "sha256": "d399a2703f9817f9cbd1cbcdcd31821f127b96af343c9f1b7b825d65b601a4d0",
+      "bytes": 53104
+    },
+    {
+      "path": "public/icons/app-maskable-512.png",
+      "sha256": "bc37e7074e6a72c3e474787ddaf1482953ded358c567d4f9da286f790a76fa5f",
+      "bytes": 32309
+    },
+    {
+      "path": "public/manifest.webmanifest",
+      "sha256": "2afed0a0b4b02ec487779ad7d7601b413b8b8971f05042143bf670d4b00bb73f",
+      "bytes": 1115
+    },
+    {
+      "path": "public/navigation.css",
+      "sha256": "c02f3a73708780c3ce3cf1c2d80f4d0f33ea39aba858c6b6cba60cd152648810",
+      "bytes": 3737
+    },
+    {
+      "path": "public/page-transitions.js",
+      "sha256": "bbf0a75af66a6ef741c9b5fa436abe652cc050fbc304e4a83f6a32f355101ffe",
+      "bytes": 28364
     },
     {
       "path": "public/privacy.html",
-      "sha256": "83c2cd81c5e88bf54060ecc5acddd022f0b24bcdc518a5ee365c0be1f53be361",
-      "bytes": 19866
+      "sha256": "eb89ea3aa0aeb1d8223bfcfe03b7f48f4aee46358e7d8b427ee13ac0d95f7811",
+      "bytes": 21357
+    },
+    {
+      "path": "public/site-shell.css",
+      "sha256": "898f5dd0cc72421ec3eb1824ac59845f0eab2a55eb8a73edd09377c6894eaf30",
+      "bytes": 41697
     },
     {
       "path": "public/support.html",
-      "sha256": "d14709d2dbe9c413970d049b18409e3ee0cae1ddc9b72eb7181cb8752701325f",
-      "bytes": 8624
+      "sha256": "439171350382034e3705b7f336d6e90b165cb12a689c1cd456cfec2916bf2253",
+      "bytes": 9155
     },
     {
       "path": "public/terms.html",
-      "sha256": "12740bae042923dad84231807c9bfb3271d3a98010924c64c63ed7c4806c7a41",
-      "bytes": 11278
+      "sha256": "f2feab72a9e02a953ab6645606ff1696a042074fa8eb94c888e28e1dce7506ac",
+      "bytes": 11850
     },
     {
       "path": "public/vocabulary.sources.html",
-      "sha256": "a9c024dc33d1aff38eed916cd60bd5ff90f3d3558da576a0ee5fec19401bbfd4",
-      "bytes": 5252
+      "sha256": "9fd379b0401b3fe5eec5f19441abefd70202078b3403d4c92b4477319f20a313",
+      "bytes": 5786
     },
     {
-      "path": "src/data/bookPageMaps.ts",
-      "sha256": "4ebdc5ba3e9d54d005e7408ca44b29efab4c5e47c7243fb28898bc18432fe745",
-      "bytes": 24463
+      "path": "scripts/app-worker.js",
+      "sha256": "5d3d41b2ff7f3b9a2d6da474f57b2799df073d8f56b9d061d8a591e957d35e95",
+      "bytes": 9879
+    },
+    {
+      "path": "scripts/benchmark_runtime.ts",
+      "sha256": "e6668f789459a996bbafb389384208d3e0c2402f20ff1f61432df478824c44d0",
+      "bytes": 2029
+    },
+    {
+      "path": "scripts/build_compact_vocabulary.py",
+      "sha256": "3f3e1e849eaea822807cb4b53f3c042b0c43700faad96f3375724334159551c4",
+      "bytes": 2028
+    },
+    {
+      "path": "scripts/checkAppRelease.ts",
+      "sha256": "e9519c583d2b7ae9b95b5c8583a678e31b2ffce34174e4442ff765a2144c7fc0",
+      "bytes": 2446
+    },
+    {
+      "path": "scripts/checkLiveAppRelease.ts",
+      "sha256": "218f271e3e2800cd66174e204e708c44f98c18fe863e776f27001ac967d6beb5",
+      "bytes": 2581
+    },
+    {
+      "path": "scripts/pwaBuild.ts",
+      "sha256": "02d2750f39e5124670a87624d6c4f66c77896c4d96667a62166b6f4df278ea51",
+      "bytes": 3271
+    },
+    {
+      "path": "src/application/cloud/googleAccountAuth.ts",
+      "sha256": "7283dde394003e045f13f8364190e6e6ef19f3c0486bb9a4c2109b528f6278f8",
+      "bytes": 12687
+    },
+    {
+      "path": "src/application/prepareAppUpdate.ts",
+      "sha256": "e6123222e80e1156b916cf519a62e237aaf0a708c492db1597c4281387f39f6e",
+      "bytes": 754
+    },
+    {
+      "path": "src/application/records/guestImport.ts",
+      "sha256": "b1a73a3dfea2b0d19df4f044d588d463eab238d9949bab3e8f1cb7c06afde53c",
+      "bytes": 9449
+    },
+    {
+      "path": "src/config/siteSecurityHeaders.ts",
+      "sha256": "b1aced760abec5afdd618a99f84dba0858af970f6e0c02849b46147e77fde344",
+      "bytes": 2044
+    },
+    {
+      "path": "src/data/ceecCoreMeanings.json",
+      "sha256": "87126dedcbf8029adacbb7c50c1b807c2690d60ad4a3dec62414df24d7ce6b23",
+      "bytes": 456826
     },
     {
       "path": "src/data/lecturePageMaps.ts",
-      "sha256": "bf5a205cb4f63d5155b35f7c450c9e71801970cb0adc0bbc4a150514b29538ef",
-      "bytes": 10575
+      "sha256": "9ae6a8e685e8234858f64e9490196c6315aac74af6f0bb72867bf16903768dd7",
+      "bytes": 11018
     },
     {
-      "path": "src/study/materialCatalog.ts",
-      "sha256": "af8d7775ea82554febb8abec41ebe96132b11a3c2bfd7d2e8d333854b66cbae6",
-      "bytes": 9999
+      "path": "src/data/naturalMaterialPageMaps.ts",
+      "sha256": "6f5802eef4eb793908199098bb11020baeb542f13b6203da61faae4eef48b92b",
+      "bytes": 18674
+    },
+    {
+      "path": "src/infrastructure/storage/cloudConflictBackup.ts",
+      "sha256": "87633df569ea8594de4d3b96065f99089bbfd0d8e0fa0dfeb88b113a7972605c",
+      "bytes": 2305
+    },
+    {
+      "path": "src/infrastructure/storage/deviceRecordBackup.ts",
+      "sha256": "8f4bd6d7937445258bc638ec11a94950892921179d6c735d09a6a41668f3118e",
+      "bytes": 10562
+    },
+    {
+      "path": "src/infrastructure/storage/localRecordCompaction.ts",
+      "sha256": "59addc913bf10075865666fb3a535e3d02e6c75fe7d9aac84aeb4cc45c9f40c7",
+      "bytes": 2229
+    },
+    {
+      "path": "src/infrastructure/storage/localStudyRecordRepository.ts",
+      "sha256": "6a5b824ac97a517e1e7b54c8c25ed75442bd209da68a9e743fc56a32c78c0728",
+      "bytes": 6219
+    },
+    {
+      "path": "src/learning-summary-page.ts",
+      "sha256": "32f6ce406220f9190772b2083d4b708cf466531583427a07200babea6d42c569",
+      "bytes": 40325
+    },
+    {
+      "path": "src/learning-summary.css",
+      "sha256": "83f55dc3d331b2d110c2c5ddd9692684ccd7c764f7b743c60d29f26b69d7bfc3",
+      "bytes": 25922
+    },
+    {
+      "path": "src/legacy-app.ts",
+      "sha256": "87a689cec59c9d3ab4275ff8c83cc97a45dedab2f3f3384227652aa73566d93a",
+      "bytes": 367408
+    },
+    {
+      "path": "src/material-progress-page.ts",
+      "sha256": "d588e5dfec1cf7bb97327b29b04dd3c153391f17e3287b470984a21aa979408a",
+      "bytes": 18305
+    },
+    {
+      "path": "src/site-shell.ts",
+      "sha256": "c7df4526fdc5341746b6d5d22aa71e29930236fba598fa980dbe5b492bc50e58",
+      "bytes": 9896
+    },
+    {
+      "path": "src/storage/localRecordCompression.ts",
+      "sha256": "f7565afc0bd0013ee61eb427155c90ecb631f5dfe37d21b42a42412b94d4101e",
+      "bytes": 2500
+    },
+    {
+      "path": "src/storage/studyRecordCodec.ts",
+      "sha256": "79f2b4ff3dc489452abe8e2e7e4f110210d8c18718abe9f7e1d8432c66510de7",
+      "bytes": 4798
+    },
+    {
+      "path": "src/study/ceecCoreTranslations.ts",
+      "sha256": "35ce119df4147e3eb94d73e584393481262e59f77d077a9105aed24af37726e3",
+      "bytes": 2544
+    },
+    {
+      "path": "src/study/ecdictLookup.ts",
+      "sha256": "e33217a89de4b27d6c2e61cb24ffa228a9e310ec76932cba3e5ceadf49bddf7d",
+      "bytes": 3434
     },
     {
       "path": "src/study/materialProgress.ts",
-      "sha256": "a0bc56c86f6ba79bbcd3e70a95ff1435521110b6dc3753af9728c1ef1af10572",
-      "bytes": 40985
+      "sha256": "a609ed3b48f0d02445b3adbb53b7ff08b204173e75de65e6deb9e1523e9bec00",
+      "bytes": 42318
+    },
+    {
+      "path": "src/study/overdueTaskCache.ts",
+      "sha256": "4ec23656bad539b3542062c1692e987c27b1feb408a0032d7378959c8d041036",
+      "bytes": 745
+    },
+    {
+      "path": "src/study/vocabularyAutoFill.ts",
+      "sha256": "0c254cfd24b9ea15565a968164ad468dcce44a2d9423135491303a814922a57b",
+      "bytes": 9234
+    },
+    {
+      "path": "src/styles.css",
+      "sha256": "b094b27ff64d3b87da6ab01e4a4b64aff0a153ed8636655ed7bab24e569e3e5b",
+      "bytes": 45019
+    },
+    {
+      "path": "src/todo-page.ts",
+      "sha256": "a3433913dcc75ca896c720446893dd40b4cfaf1dc1657badbac13a64f65d9b51",
+      "bytes": 51000
+    },
+    {
+      "path": "src/ui/devicePreparation.ts",
+      "sha256": "9288088d3f26b3a69789e306327cfb3479733ee574b27a4775faa0db53a0bdf9",
+      "bytes": 632
+    },
+    {
+      "path": "src/ui/dictionaryPreview.ts",
+      "sha256": "b59b668c220c27acce173df86c71a990813291daafff93de96282d2c49ea2681",
+      "bytes": 6180
+    },
+    {
+      "path": "src/ui/installableApp.ts",
+      "sha256": "f3847734b57e671173ec91d0eb75c3ef531bc3b037c7b041e016dd84e1aea3c2",
+      "bytes": 5772
+    },
+    {
+      "path": "src/ui/materialCatalogEditor.ts",
+      "sha256": "c97b4cac67c950600c42eb631ac85a15c592dc39dd31585733b069c8eedc88ac",
+      "bytes": 12014
+    },
+    {
+      "path": "src/ui/mobileSections.ts",
+      "sha256": "ae6cc012b5905bf316aa56c2162b52fadef8773bbe5d155160defcd5c2978d7b",
+      "bytes": 14307
+    },
+    {
+      "path": "src/ui/offlineApp.ts",
+      "sha256": "03d929952fb536daa70a649d65df238f14ad265812a5863e3b9ad6854415750a",
+      "bytes": 12527
+    },
+    {
+      "path": "src/ui/offlineFailure.ts",
+      "sha256": "412df7e5faa417805d4169ecd9d7322f602a422e2d6ffceaf3025a8171ae983a",
+      "bytes": 1631
+    },
+    {
+      "path": "src/ui/progressiveEntries.ts",
+      "sha256": "0c1b016a2ff44f400a21cb511b71f3556a54c638a95851cb351390582c8df6ab",
+      "bytes": 763
+    },
+    {
+      "path": "src/ui/recordRefresh.ts",
+      "sha256": "2d1abcf395c4b133f1d650aeadaa980fae8ff285b225a7895df5643e95296bc8",
+      "bytes": 1055
+    },
+    {
+      "path": "src/ui/recordSaveFeedback.ts",
+      "sha256": "9c7fdcb07fcce21b22441d3d7b7d8f49e517884bd153b92fbd2b6c2e4109734a",
+      "bytes": 538
+    },
+    {
+      "path": "src/ui/saveBlob.ts",
+      "sha256": "62568612e09e51dd24ba9a2cfea75e98b24ed715029dec0241d3ccbb2d503d7e",
+      "bytes": 375
+    },
+    {
+      "path": "src/ui/summaryPeriodMotion.ts",
+      "sha256": "ad44acf693df52e3d7d63d73c6dd5513c73f248f48c60d02e1b728f2798b33bd",
+      "bytes": 12996
+    },
+    {
+      "path": "src/ui/trackerLayout.ts",
+      "sha256": "cc81f8eaaeb1431df607f59d5987acc267ca67865e0f5d933fa9e58245a0aaa8",
+      "bytes": 4618
+    },
+    {
+      "path": "src/vocabulary-review-page.ts",
+      "sha256": "f82553a7a1e48a1b067e4989326d4f952788791091a8b7c531b634d26dffce9a",
+      "bytes": 52219
+    },
+    {
+      "path": "src/vocabulary-review.css",
+      "sha256": "697de32a87525dc591fe7cf4bc86124087237baa6d5bc992fdf25b4c6fd94ab0",
+      "bytes": 20425
     },
     {
       "path": "summary.html",
-      "sha256": "787de3a0baccdbbf9a6965755b6908d06eec56ff74e2d81d2f2a6ac49bbfa391",
-      "bytes": 6928
+      "sha256": "24c45e27cb247c2c3e05a488835e9279b553d2819b7afcac0ae6ca25c804282f",
+      "bytes": 7297
     },
     {
-      "path": "tests/bookPageMaps.test.ts",
-      "sha256": "5226e030b7665640acff337e3599d9ad39abb0c4f5737c2c0d814a9adf528d64",
-      "bytes": 7751
+      "path": "tests/cloudConflictBackup.test.ts",
+      "sha256": "6888a8b09baefd557bfe4316a0d7ab99f57da42b0a7d2b39fe373d6ce60aea12",
+      "bytes": 4552
     },
     {
-      "path": "tests/publicCalendarSchedule.test.ts",
-      "sha256": "633be3cd8be5f352dd1c2fadb598b06240a2cbfbe2e8550dbcf0eee5ac335641",
-      "bytes": 6998
+      "path": "tests/compactVocabulary.test.ts",
+      "sha256": "78c285b5f73bef79e4a0791e1b124fc1b12936da2438324848db85995338f50b",
+      "bytes": 1843
     },
     {
-      "path": "tests/publicEdition.test.ts",
-      "sha256": "209227d436c63901a3163950801cd67ec5d6615d92d31ec3991d14c7e565c6f4",
-      "bytes": 5975
+      "path": "tests/deviceRecordBackup.test.ts",
+      "sha256": "7f38fcca8f2c2468fdecb192e454c1afa79ab6340c3ab6807ca59cd176c0fc7b",
+      "bytes": 11896
+    },
+    {
+      "path": "tests/dictionaryLookup.test.ts",
+      "sha256": "ea1219f65878292f7da70e5e45d883b120e625fbf848145067dc24a8e3fb1036",
+      "bytes": 11581
+    },
+    {
+      "path": "tests/englishReviewWordVisibility.test.ts",
+      "sha256": "0ffaa11ca9337a01e6319fd8cfc290af93ada98831ded9d577eba86e04cf927f",
+      "bytes": 4978
+    },
+    {
+      "path": "tests/googleAccountAuth.test.ts",
+      "sha256": "5b452afe90d5e0dcbf0c8e82b06a10c4a5a8d727731e7f98660c3948c652763d",
+      "bytes": 12729
+    },
+    {
+      "path": "tests/learningSummary.test.ts",
+      "sha256": "4542306962596c49c234d3f7fea1c34cd6fd66ce145d3c512cea8de7efe72c7c",
+      "bytes": 22959
+    },
+    {
+      "path": "tests/localRecordCompaction.test.ts",
+      "sha256": "86558b96f5255259f0b9e16b346fb78a31a4cbbb9e2b36bcada111f2fd21cc93",
+      "bytes": 10430
+    },
+    {
+      "path": "tests/localRecordHistory.test.ts",
+      "sha256": "85179a22f47f109845755856a070450d613048baf14ab987f29833fdef6b1cbe",
+      "bytes": 6982
+    },
+    {
+      "path": "tests/offlineApp.test.ts",
+      "sha256": "dbc357bfa09761c93c62d4ad1fd79537b4e75a479d4945bb10c1bf7d104e4b45",
+      "bytes": 15413
+    },
+    {
+      "path": "tests/performanceImprovements.test.ts",
+      "sha256": "e30fe350a37bcf9407650235c4df735a16ff3ca5a07aea844be99c6eb3c7426d",
+      "bytes": 5818
+    },
+    {
+      "path": "tests/publicSharedUpgrade.test.ts",
+      "sha256": "09646c35786b8e4a3d52bf84fd77d93cc40cd39148a3dacc00bcf368843fbd62",
+      "bytes": 3437
+    },
+    {
+      "path": "tests/safetyUxRegression.test.ts",
+      "sha256": "e11ac7f4a9444278a5e32abd8a59fccaf98c2bff8be78098d878a4c908e501b2",
+      "bytes": 8932
+    },
+    {
+      "path": "tests/summaryPeriodMotion.test.ts",
+      "sha256": "c4f720484fb5fe1b7ea61374ce51b82c101ac22c487abdc7c0f9c8404566fcc5",
+      "bytes": 2724
+    },
+    {
+      "path": "tests/vocabularyAutoFill.test.ts",
+      "sha256": "4117d81eb98097f7a92032e44558e256887de84ad3155940380f2b10394e4852",
+      "bytes": 10907
     },
     {
       "path": "todo.html",
-      "sha256": "8bea3ce711b1a7cd4871c611cdad64c671dda28f5ba349e14f36315c5e9b6dc9",
-      "bytes": 4942
+      "sha256": "8e529b2614d3c692c1aa86d26aca4f6f3adc7f231dd72a0f67c5426d88667efa",
+      "bytes": 5342
+    },
+    {
+      "path": "vite.config.ts",
+      "sha256": "1470fe5f8e8132095481f33623df0138aa103adefaaeed40341e2e61ddc38660",
+      "bytes": 2194
     },
     {
       "path": "vocabulary.review.html",
-      "sha256": "a5691ca8c78f07f9d5300adc4a15a6bf9479bceccc4620372c49ec5bf34ec594",
-      "bytes": 5782
+      "sha256": "fd60e3f2ca806c3f10075b5074bf73a3ee20b4636fb5db49fa99fb0a75ab81f1",
+      "bytes": 6178
     }
   ]
 }

@@ -3,7 +3,9 @@ import { navigateSite, selectStudyDate } from './helpers/siteNavigation.ts';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import type { EnglishReviewWordEntry } from '../src/types.ts';
-import { ceecCoreTranslations } from '../src/study/ceecCoreTranslations.ts';
+import { loadCeecCoreTranslations, ceecCoreTranslations } from '../src/study/ceecCoreTranslations.ts';
+
+await loadCeecCoreTranslations();
 
 async function seedWords(page: Page, words: EnglishReviewWordEntry[]): Promise<void> {
   await page.goto('/vocabulary.review.html');

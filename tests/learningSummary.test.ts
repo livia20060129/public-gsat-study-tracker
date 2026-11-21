@@ -319,7 +319,7 @@ test('summary page has one global week/month switch and no separate total-hours 
   assert.doesNotMatch(html, /id="subjectBack"|返回全部科目<\/button>/);
   const runtime = readFileSync(new URL('../src/learning-summary-page.ts', import.meta.url), 'utf8');
   const styles = readFileSync(new URL('../src/learning-summary.css', import.meta.url), 'utf8');
-  assert.match(runtime, /summaryTotalCompletion'\)\.textContent = `\$\{current\.completion\.settlementPercent\}%`/);
+  assert.match(runtime, /setMotionNumber\('summaryTotalCompletion', 'comparison:total', current\.completion\.settlementPercent, 'percent'/);
   assert.match(runtime, /STATUS_DAY_COMPLETION_STORAGE_KEY/);
   assert.match(runtime, /summarizeLearningPeriod\(records, period, completionOptions\)/);
   assert.doesNotMatch(runtime, /fetch\(|openai|anthropic|gemini/i);
@@ -387,10 +387,9 @@ test('summary page has one global week/month switch and no separate total-hours 
   assert.match(runtime, /remarkClass\[remarks\.completionState\]/);
   assert.match(html, /id="summaryContent"/);
   assert.match(runtime, /function switchSummaryMode\(mode: SummaryMode\)/);
-  assert.match(runtime, /exit\.cancel\(\);\s*applyMode\(\);/);
-  assert.match(runtime, /height: `\$\{beforeHeight\}px`/);
+  assert.match(runtime, /summaryPeriodMotion\.capture\(\)/);
+  assert.match(runtime, /summaryPeriodMotion\.start\(before\)/);
   assert.match(html, /<div class="summary-view-controls">\s*<div class="summary-mode-switch"/);
-  assert.match(index, /class="header-action-link" href="\.\/summary\.html">週／月總結<\/a>/);
   assert.doesNotMatch(index, /本週趨勢|completionTrendPanel|completionViewTabs/);
   assert.match(styles, /@import "\.\/header-action-link\.css"/);
   assert.match(sharedHeaderActions, /\.header-action-link\{/);

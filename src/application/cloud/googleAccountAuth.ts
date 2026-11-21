@@ -150,7 +150,7 @@ export interface GoogleOAuthApi {
 export async function beginGoogleAuthentication(options: {
   auth: GoogleOAuthApi; storage: GoogleAuthStorage; supabaseUrl: string; href: string;
   date: string; currentUserId(): string | null; saveDraft(): boolean;
-  redirect(url: string): void; now?: number; attempt?: string;
+  beforeRedirect?(): Promise<void>; redirect(url: string): void; now?: number; attempt?: string;
 }): Promise<void> {
   const intent: GoogleAuthIntent = { version: 1, kind: 'signin',
     date: options.date, startedAt: options.now ?? Date.now(), attempt: options.attempt ?? crypto.randomUUID() };
@@ -172,6 +172,14 @@ export async function beginGoogleAuthentication(options: {
     const current = await readGoogleAuthIntent(options.storage, options.now ?? Date.now());
     if (current?.attempt !== intent.attempt) throw { code: 'google_auth_replaced' };
     requireSavedDraft(options.saveDraft);
+    try { await options.beforeRedirect?.(); }
+    catch (error) {
+      const detail = error instanceof Error ? error.message : '請確認網站儲存權限後重試。';
+      throw new GoogleAuthDraftError('登入前的裝置備份未完成；原有讀書紀錄仍保留。'+detail);
+    }
+    if (options.currentUserId() !== null) throw { code: 'google_identity_mismatch' };
+    const latest = await readGoogleAuthIntent(options.storage, options.now ?? Date.now());
+    if (latest?.attempt !== intent.attempt) throw { code: 'google_auth_replaced' };
     url.searchParams.delete('skip_http_redirect');
     options.redirect(url.href);
   } catch (error) {

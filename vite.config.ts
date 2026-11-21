@@ -1,3 +1,5 @@
+import { buildOfflineRelease } from './scripts/pwaBuild.ts';
+import packageInfo from './package.json' with { type: 'json' };
 import { defineConfig, loadEnv, type ConfigEnv, type UserConfig } from 'vite';
 import { writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -14,11 +16,12 @@ function createViteConfig({ mode }: ConfigEnv): UserConfig {
         for (const [name, value] of Object.entries(SITE_SECURITY_HEADERS)) response.setHeader(name, value);
         next();
       });
-    }, closeBundle() {
+    }, writeBundle() {
       writeFileSync(resolve('dist/_headers'), cloudflareSecurityHeaders());
       for (const name of readdirSync(resolve('dist')).filter(name=>name.endsWith('.html'))) {
         const path=resolve('dist',name); writeFileSync(path,injectStaticSecurityMeta(readFileSync(path,'utf8')));
       }
+      buildOfflineRelease(resolve('dist'), packageInfo.version, SITE_SECURITY_HEADERS);
     } }, { name: 'shared-site-shell', configureServer(server) {
       server.middlewares.use((request, _response, next) => { if (request.url === '/site-shell.js') request.url = '/src/site-shell.ts'; next(); });
     } }],

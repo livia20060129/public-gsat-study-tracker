@@ -1,3 +1,9 @@
+// Capture installation before the asynchronously loaded shared shell is ready.
+window.addEventListener('beforeinstallprompt', function retainInstallPrompt(event) {
+  event.preventDefault(); window.__gsatInstallPrompt = event;
+});
+window.addEventListener('appinstalled', function clearInstallPrompt() { delete window.__gsatInstallPrompt; });
+
 // Lucide ISC icons, pinned source: 53fab88ff9d1b48f4704b5b5b560d6b4d560bf4c.
 // Copyright (c) 2026 Lucide Icons and Contributors. See LUCIDE_LICENSE.txt.
 (function initializeStudyIcons() {
@@ -113,24 +119,54 @@
   if (source) {
     document.documentElement.classList.add('site-shell-ready');
 
+    // Reserve native caption-button geometry before the first paint. The shell
+    // module may load later; dragging and the title bar must already be usable.
+    const overlay = navigator.windowControlsOverlay;
+    const titlebarProperties = ['x', 'y', 'width', 'height', 'content-height'];
+    let titlebarFrame = 0;
+    function updateDesktopTitlebar() {
+      const root = document.documentElement;
+      try {
+        const rect = overlay?.getTitlebarAreaRect();
+        const valid = overlay?.visible && rect && [rect.x, rect.y, rect.width, rect.height].every(Number.isFinite)
+          && rect.x >= 0 && rect.y >= 0 && rect.width > 0 && rect.height > 0;
+        if (valid) {
+          const values = [rect.x, rect.y, rect.width, rect.y + rect.height, rect.height];
+          titlebarProperties.forEach((name, index) => root.style.setProperty('--site-titlebar-' + name, values[index] + 'px'));
+          root.dataset.desktopTitlebar = 'true';
+          return;
+        }
+      } catch { /* Unsupported or unavailable geometry keeps the normal layout. */ }
+      delete root.dataset.desktopTitlebar;
+      titlebarProperties.forEach(name => root.style.removeProperty('--site-titlebar-' + name));
+    }
+    function scheduleTitlebarUpdate() {
+      if (titlebarFrame) return;
+      titlebarFrame = requestAnimationFrame(() => { titlebarFrame = 0; updateDesktopTitlebar(); });
+    }
+    updateDesktopTitlebar();
+    overlay?.addEventListener?.('geometrychange', scheduleTitlebarUpdate);
+    window.addEventListener('pageshow', updateDesktopTitlebar);
+
     function mountShellFrame() {
       if (!document.body) return false;
       const tools = [
         ['todo.html', '待辦事項', '全部、本月、本週的逾期項目', '<svg data-ui-icon="list-todo" aria-hidden="true"></svg>'],
         ['material.progress.html', '教材進度圖', '檢視範圍與管理教材目錄', '<svg data-ui-icon="book-open-check" aria-hidden="true"></svg>'],
         ['vocabulary.review.html', '英文單字複習', '單字、組合與句子', '<svg data-ui-icon="book-open" aria-hidden="true"></svg>'],
+        ['summary.html', '週／月總結', '回顧每週與每月學習成果', '<svg data-ui-icon="chart-no-axes-combined" aria-hidden="true"></svg>'],
         ['gpt.prompt.html', '排程建議prompt', '用於 AI 幫助 Google Calendar 排程', '<svg data-ui-icon="calendar-clock" aria-hidden="true"></svg>'],
       ];
       const left = document.createElement('aside');
       left.className = 'site-rail site-rail-left';
       left.id = 'siteLeftRail';
-      left.setAttribute('aria-label', '日期與每週紀錄');
-      left.innerHTML = '<h1 class="site-mobile-section-heading">日期紀錄</h1><div class="site-rail-top"><a class="site-brand" href="./index.html"><span aria-hidden="true">✓</span><span><strong>讀書紀錄卡</strong><small>STUDY LOG</small></span></a></div><div class="site-rail-date"><span data-rail-year></span><strong data-rail-date></strong><span data-rail-weekday></span></div><section class="site-week"><span>本週紀錄</span><strong><b data-rail-days>0</b><small>／7</small></strong><p data-rail-week-description></p><div class="site-week-ticks" aria-label="本週每日紀錄"></div></section><a class="site-summary-link" href="./summary.html"><svg data-ui-icon="chart-no-axes-combined" aria-hidden="true"></svg>查看週／月總結 <span aria-hidden="true">↗</span></a><div class="site-rail-bottom"><span data-rail-storage>資料儲存於本機</span><p data-rail-account></p></div>';
+      left.setAttribute('aria-label', '日期、每週紀錄與本週逾期');
+      left.innerHTML = '<h1 class="site-mobile-section-heading">日期紀錄</h1><div class="site-rail-top"><a class="site-brand" href="./index.html"><span aria-hidden="true">✓</span><span><strong>讀書紀錄卡</strong><small>STUDY LOG</small></span></a></div><div class="site-rail-date"><span data-rail-year></span><strong data-rail-date></strong><span data-rail-weekday></span></div><section class="site-week"><span>本週紀錄</span><strong><b data-rail-days>0</b><small>／7</small></strong><p data-rail-week-description></p><div class="site-week-ticks" aria-label="本週每日紀錄"></div></section><section class="site-overdue"><header><h2>本週逾期</h2><span data-rail-overdue-count>0 項</span></header><div data-rail-overdue-list></div><a class="site-overdue-all" href="./todo.html?period=all">查看全部待辦 →</a></section><div class="site-rail-bottom"><span data-rail-storage>資料儲存於本機</span><p data-rail-account></p></div>';
       const right = document.createElement('aside');
       right.className = 'site-rail site-rail-right';
       right.id = 'siteRightRail';
-      right.setAttribute('aria-label', '工具與本週逾期');
-      right.innerHTML = `<h1 class="site-mobile-section-heading">功能選單</h1><div class="site-rail-top"><a class="site-workspace-home" href="./index.html"><strong>GSAT Tracker</strong><span><svg data-ui-icon="house" aria-hidden="true"></svg>首頁</span></a></div><nav class="site-tools" aria-label="讀書工具">${tools.map(([href, title, caption, icon]) => `<a href="./${href}" aria-label="${title}"><span class="site-tool-icon" aria-hidden="true">${icon}</span><span><strong>${title}</strong><small>${caption}</small></span><span class="site-tool-arrow" aria-hidden="true">→</span></a>`).join('')}</nav><section class="site-overdue"><header><h2>本週逾期</h2><span data-rail-overdue-count>0 項</span></header><div data-rail-overdue-list></div><a class="site-overdue-all" href="./todo.html?period=all">查看全部待辦 →</a></section>`;
+      right.setAttribute('aria-label', '功能選單');
+      right.innerHTML = `<h1 class="site-mobile-section-heading">功能選單</h1><div class="site-rail-top"><a class="site-workspace-home" href="./index.html"><strong>每日讀書完成度紀錄卡</strong><span><svg data-ui-icon="house" aria-hidden="true"></svg>首頁</span></a></div><nav class="site-tools" aria-label="讀書工具">${tools.map(([href, title, caption, icon]) => `<a href="./${href}" aria-label="${title}"><span class="site-tool-icon" aria-hidden="true">${icon}</span><span><strong>${title}</strong><small>${caption}</small></span><span class="site-tool-arrow" aria-hidden="true">→</span></a>`).join('')}</nav><button type="button" id="siteAppSettings" class="site-app-entry" aria-haspopup="dialog" aria-controls="siteAppDialog"><svg data-ui-icon="download" aria-hidden="true"></svg><span>安裝與更新</span></button>`;
       const bar = document.createElement('div');
       bar.className = 'site-mobile-bar';
       bar.id = 'siteMobileBar';
@@ -141,14 +177,20 @@
       };
       const pageName = location.pathname.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '');
       const contentTitle = contentTitles[pageName] || '今日記錄';
-      bar.innerHTML = `<a class="site-mobile-home" href="./index.html">GSAT Tracker</a><nav aria-label="手機全頁分區"><button type="button" data-mobile-section="date" aria-controls="siteLeftRail" aria-pressed="false"><span aria-hidden="true" data-ui-icon="calendar-days"></span><span>日期紀錄</span></button><button type="button" data-mobile-section="content" aria-pressed="true"><span aria-hidden="true" data-ui-icon="notebook-pen"></span><span>${contentTitle}</span></button><button type="button" data-mobile-section="tools" aria-controls="siteRightRail" aria-pressed="false"><span aria-hidden="true" data-ui-icon="menu"></span><span>功能選單</span></button></nav>`;
+      bar.innerHTML = `<a class="site-mobile-home" href="./index.html">每日讀書完成度紀錄卡</a><nav aria-label="手機全頁分區"><button type="button" data-mobile-section="date" aria-controls="siteLeftRail" aria-pressed="false"><span aria-hidden="true" data-ui-icon="calendar-days"></span><span>日期紀錄</span></button><button type="button" data-mobile-section="content" aria-pressed="true"><span aria-hidden="true" data-ui-icon="notebook-pen"></span><span>${contentTitle}</span></button><button type="button" data-mobile-section="tools" aria-controls="siteRightRail" aria-pressed="false"><span aria-hidden="true" data-ui-icon="menu"></span><span>功能選單</span></button></nav>`;
       if (!pageName || pageName === 'index') bar.querySelector('.site-mobile-home').setAttribute('aria-current', 'page');
       const today = new Date();
       left.querySelector('[data-rail-year]').textContent = String(today.getFullYear());
       left.querySelector('[data-rail-date]').textContent = `${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
       left.querySelector('[data-rail-weekday]').textContent = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][today.getDay()];
       document.body.classList.add('has-site-shell');
-      document.body.append(left, right, bar);
+      const titlebar = document.createElement('header');
+      titlebar.id = 'siteDesktopTitlebar'; titlebar.className = 'site-desktop-titlebar';
+      titlebar.setAttribute('data-site-overlay', '');
+      titlebar.setAttribute('aria-label', '每日讀書完成度紀錄卡 視窗標題列');
+      titlebar.innerHTML = '<div class="site-desktop-titlebar-content"><div class="site-desktop-brand"><svg data-ui-icon="book-open" aria-hidden="true"></svg><span>每日讀書完成度紀錄卡</span></div><span class="site-desktop-page"></span></div>';
+      titlebar.querySelector('.site-desktop-page').textContent = !pageName || pageName === 'index' ? '每日紀錄' : contentTitle;
+      document.body.append(left, right, bar, titlebar);
 
       const shell = document.createElement('script');
       shell.type = 'module';
@@ -202,7 +244,7 @@
     if (reducedMotion.matches || document.visibilityState === 'hidden') return;
     if (!document.body || typeof Element.prototype.animate !== 'function') return;
     for (const content of document.body.children) {
-      if (!(content instanceof HTMLElement) || content.matches('.site-rail,.site-mobile-bar,.site-rail-backdrop,script,style,link')) continue;
+      if (!(content instanceof HTMLElement) || content.matches('.site-rail,.site-mobile-bar,.site-rail-backdrop,[data-site-overlay],script,style,link')) continue;
       if (slide) {
         if (!content.matches('main,header,footer,section') || !content.getClientRects().length) continue;
         if (getComputedStyle(content).position === 'static') {

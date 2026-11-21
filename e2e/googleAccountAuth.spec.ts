@@ -137,7 +137,7 @@ async function unchangedDraftLoginWithFullRecordStorage(page: Page): Promise<voi
   expect(await page.evaluate(() => sessionStorage.getItem('test:blocked-record-write'))).toBeNull();
   expect(state.authorizations).toHaveLength(1);
   expect(state.tokenRequests).toBe(1);
-  expect((await saved(page)).notes).toBe(original.notes);
+  await expect.poll(async () => (await saved(page))?.notes).toBe(original.notes);
   expect((await saved(page)).items).toEqual(expect.arrayContaining([
     expect.objectContaining({ id: 'guest-import:original-item', title: '保留項目', minutes: '18' }),
   ]));
@@ -176,7 +176,7 @@ test('an already bound account signs back in with the original UUID and retained
   await page.locator('#cloudGoogleSignInBtn').click();
   await expect(page.locator('#cloudUserEmail')).toHaveText(user().email);
   expect(await accountScope(page)).toBe(prefix);
-  expect((await saved(page)).notes).toBe(original.notes);
+  await expect.poll(async () => (await saved(page))?.notes).toBe(original.notes);
   expect(state.uploadUsers.every(id => id === userId)).toBe(true);
   expect(state.links).toHaveLength(0);
 });
@@ -231,7 +231,7 @@ for (const mode of ['wake', 'bedtime'] as const) test(`an incomplete ${mode} tim
   await page.locator('#wakeMinute').blur();
   await page.locator('#cloudGoogleSignInBtn').click();
   await expect(page.locator('#cloudUserEmail')).toHaveText(user().email);
-  expect((await saved(page)).notes).toBe('保留登入前的完整筆記');
+  await expect.poll(async () => (await saved(page))?.notes).toBe('保留登入前的完整筆記');
   await expect(page.locator('#studyDate')).toHaveValue(date);
 });
 
@@ -258,7 +258,7 @@ for (const stage of ['intent', 'verifier'] as const) test(`a real ${stage} stora
   await page.evaluate(() => sessionStorage.removeItem('test:block-auth-write'));
   await page.locator('#cloudGoogleSignInBtn').click();
   await expect(page.locator('#cloudUserEmail')).toHaveText(user().email);
-  expect((await saved(page)).notes).toBe('驗證儲存失敗時仍保留的筆記');
+  await expect.poll(async () => (await saved(page))?.notes).toBe('驗證儲存失敗時仍保留的筆記');
 });
 
 test('a missing OAuth intent cannot exchange a code or replace an existing account', async ({ page }) => {

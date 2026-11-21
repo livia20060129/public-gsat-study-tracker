@@ -85,7 +85,8 @@ test('the Google badge and references sit under the title and all word groupings
   await seedVocabulary(page);
   const before = await page.evaluate(() => localStorage.getItem('study-v11:guest:2026-10-29'));
   const references = page.locator('#vocabularyReferences');
-  expect(await page.locator('h1:visible').evaluate(node => node.nextElementSibling?.id)).toBe('googleTranslationSupport');
+  await expect(page.getByRole('main', { name: '英文單字複習', exact: true })).toBeVisible();
+  expect(await page.locator('.vocabulary-page-header > div').first().evaluate(node => node.firstElementChild?.id)).toBe('googleTranslationSupport');
   expect(await page.locator('#googleTranslationSupport').evaluate(node => node.nextElementSibling?.id)).toBe('vocabularyReferences');
   await expect(page.locator('#googleTranslationSupport img')).toHaveAttribute('alt', 'Powered by Google Translate');
   await expect(references.getByRole('link')).toHaveCount(4);

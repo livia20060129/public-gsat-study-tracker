@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <script src="./page-transitions.js?v=171.6.0-public.66"></script>
-  <link rel="stylesheet" href="./site-shell.css?v=171.6.0-public.59">
+  <script src="./page-transitions.js?v=171.6.0-public.67"></script>
+  <link rel="stylesheet" href="./site-shell.css?v=171.6.0-public.67">
   <meta charset="utf-8">
-<link rel="stylesheet" href="./navigation.css?v=171.6.0-public.52">
+<link rel="stylesheet" href="./navigation.css?v=171.6.0-public.67">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GSAT 讀書排程管理 Prompt｜2026-09-18 最新版</title>
   <style>
@@ -48,6 +48,13 @@
       :where(.prompt-page > main) section{box-shadow:none;break-inside:avoid}
     }
   </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="讀書紀錄卡">
+<link rel="apple-touch-icon" href="./icons/app-192.png">
+<link rel="icon" href="./icons/app-192.png" type="image/png">
+<meta name="mobile-web-app-capable" content="yes">
 </head>
 <body class="prompt-page">
 <header><div class="inner prompt-header-inner">
@@ -57,7 +64,7 @@
   <p>整合目前教材、教材主識別碼、Calendar 實際識別碼規則，以及所有最新格式修正。</p>
   <div class="toolbar"><button data-copy-prompt>複製完整 Prompt</button></div>
 </div></header>
-<main>
+<main aria-label="排程建議prompt">
   <nav><strong>快速目錄</strong><ul>
     <li><a href="#role">角色與目標</a></li><li><a href="#principles">1. 執行原則</a></li><li><a href="#planning">2. 排程原則</a></li><li><a href="#events">3. 每日與每週行程</a></li><li><a href="#titles">4. 標題格式</a></li><li><a href="#notes">5. 備註格式</a></li><li><a href="#focus">6. 重點欄位</a></li><li><a href="#pages">7. 頁碼與進度</a></li><li><a href="#science">8. 自然科規則</a></li><li><a href="#delay">9. 延期與承接</a></li><li><a href="#materials">10. 教材與識別碼</a></li><li><a href="#settings">11. Calendar 設定</a></li><li><a href="#write">12. 寫入流程</a></li><li><a href="#verify">13. 完成驗證</a></li><li><a href="#reply">14. 回覆方式</a></li><li><a href="#input">每次附加資料</a></li>
   </ul></nav>
@@ -180,6 +187,7 @@
       <tr><td>數學學習／教學講義（既有）</td><td><code>GSAT-SPLIT-MATH-YYYY-MM-DD</code></td><td><span class="tag">Calendar 已有</span></td></tr>
       <tr><td>新關鍵（1–2、3A–4A）</td><td><code>GSAT-NEWKEY-MATH-YYYYMMDD</code></td><td><span class="tag">Calendar 已有</span></td></tr>
       <tr><td>新大滿貫</td><td><code>GSAT-MATHA-NEW-DAMANFEN</code></td><td><span class="tag">頁碼地圖已建立</span></td></tr>
+          <tr><td>精通 高中生物總複習｜上｜整理篇</td><td><code>GSAT-JINGTONG-BIO-UPPER</code></td><td>末頁 p.279</td></tr>
     </tbody></table>
     <h3>自然</h3><table><thead><tr><th>科目／教材</th><th>教材主碼／既有事件規則</th><th>狀態</th></tr></thead><tbody>
       <tr><td>生物／化學／物理／地科《123日的淬鍊》</td><td><code>GSAT-SPLIT-NATURAL-YYYY-MM-DD</code>；必要時加科目尾碼</td><td><span class="tag">Calendar 已有</span></td></tr>
@@ -265,7 +273,12 @@ Part 2 Advanced：Unit 1 焦慮症 p.118–124；Unit 2 新協議為環境帶來
     <p class="muted">其他通用任務（英文雜誌、互動題、模考、訂正等）若已有 Calendar 隨機型識別碼，修改時保留原碼；新建時生成新的唯一識別碼，不把舊事件識別碼複製到新事件。</p>
   </section>
 
-  <section id="settings"><h2>11. Google Calendar 固定設定</h2><ul>
+  <div class="note"><strong>生物：精通 高中生物總複習｜上｜整理篇</strong><p>【講義版本】使用完整名稱。教材主碼 GSAT-JINGTONG-BIO-UPPER，每筆事件加日期或主題形成唯一識別碼。p.1–3 目錄未標明，不推測；p.138、p.192–196 是主題起頁。</p><pre>本週項目｜生物｜精通 高中生物總複習｜上｜整理篇｜細胞與能量
+【講義版本】精通 高中生物總複習｜上｜整理篇
+【頁碼範圍】94–137
+【重點】細胞代謝、能量轉換
+【識別碼】GSAT-JINGTONG-BIO-UPPER-20261122-ENERGY</pre><ul><li>p.4–8｜主題一 細胞的構造與功能｜要點一 細胞學說與細胞膜的研究歷程</li><li>p.9–24｜主題一 細胞的構造與功能｜要點二 細胞的分子組成</li><li>p.25–57｜主題一 細胞的構造與功能｜要點三 細胞的構造與功能</li><li>p.58–93｜主題一 細胞的構造與功能｜要點四 細胞週期與細胞分裂</li><li>p.94–101｜主題二 細胞與能量｜要點一 細胞的代謝與酵素</li><li>p.102–108｜主題二 細胞與能量｜要點二 細胞能量的直接來源～ATP</li><li>p.109–118｜主題二 細胞與能量｜要點三 呼吸作用</li><li>p.119–131｜主題二 細胞與能量｜要點四 光合作用（以植物葉綠體為例）</li><li>p.132–137｜主題二 細胞與能量｜要點五 能量的來源、流轉與使用</li><li>p.138–138｜主題三 遺傳1～古典遺傳學｜主題起頁（要點前）</li><li>p.139–171｜主題三 遺傳1～古典遺傳學｜要點一 性狀與遺傳</li><li>p.172–191｜主題三 遺傳1～古典遺傳學｜要點二 染色體與遺傳</li><li>p.192–196｜主題四 遺傳2～分子遺傳學—遺傳物質｜主題起頁（要點前）</li><li>p.197–203｜主題四 遺傳2～分子遺傳學—遺傳物質｜要點一 遺傳物質的研究歷程</li><li>p.204–204｜主題四 遺傳2～分子遺傳學—遺傳物質｜要點二 核酸的構造</li><li>p.205–218｜主題四 遺傳2～分子遺傳學—遺傳物質｜要點三 DNA的構造與複製</li><li>p.219–246｜主題四 遺傳2～分子遺傳學—遺傳物質｜要點四 基因的表現</li><li>p.247–262｜主題四 遺傳2～分子遺傳學—遺傳物質｜要點五 遺傳變異</li><li>p.263–279｜主題四 遺傳2～分子遺傳學—遺傳物質｜要點六 遺傳學在生物科技的應用</li></ul></div>
+<section id="settings"><h2>11. Google Calendar 固定設定</h2><ul>
     <li>所有讀書行程一律為全天行程。</li><li>顯示為有空，不占忙碌時間。</li><li>不使用 Calendar 預設提醒，也不設定任何自訂提醒。</li><li>不寄送通知。</li><li>不建立 Google Meet。</li><li>修改既有排程時，以上設定須套用到指定範圍內全部相關讀書行程，不只套用到新建行程。</li>
   </ul></section>
 

@@ -26,7 +26,8 @@ jobs:
   build:
     name: Validate and build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Leave room for the complete two-browser suite and offline update checks.
+    timeout-minutes: 40
 
     steps:
       - name: Checkout
@@ -84,6 +85,9 @@ jobs:
           # OAuth client IDs are public identifiers. Configure this as the
           # repository variable VITE_GOOGLE_CLIENT_ID (a secret also works).
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID || secrets.VITE_GOOGLE_CLIENT_ID }}
+
+      - name: Verify offline release integrity
+        run: npm run check:app
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -10,7 +10,7 @@ const pages = [
   ['/privacy.html', ['.header-inner', '.document', '.site-footer']],
   ['/terms.html', ['.header-inner', '.document', '.site-footer']],
   ['/support.html', ['.header-inner', '.document', '.site-footer']],
-  ['/vocabulary.sources.html', ['body > header', 'body > section']],
+  ['/vocabulary.sources.html', ['main']],
 ] as const;
 
 test.use({ viewport: { width: 1920, height: 900 } });

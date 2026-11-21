@@ -1,3 +1,4 @@
+import { loadCeecCoreTranslations } from '../src/study/ceecCoreTranslations.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { saveLocalRecordEdit } from '../src/application/records/localRecordEdits.ts';
@@ -14,6 +15,8 @@ import { createDictionaryLookupHandler } from '../supabase/functions/_shared/dic
 
 const result: DictionaryLookupResult = { provider: 'ecdict', word: 'cell', sourceUrl: ECDICT_SOURCE_URL,
   meanings: [{ partOfSpeech: 'noun', text: '測試意思甲' }, { partOfSpeech: 'verb', text: '測試意思乙' }] };
+
+await loadCeecCoreTranslations();
 
 test('dictionary preview can use its own completed response after the shared cache has evicted it', () => {
   assert.equal(localDictionaryLookup('detachedlookupfixture'), null);

@@ -1,4 +1,7 @@
 // @ts-nocheck
+import { initializeRecordSaveFeedback } from './ui/recordSaveFeedback.ts';
+import { captureDeviceRecords } from './infrastructure/storage/deviceRecordBackup.ts';
+import { DEVICE_DRAFT_SAVE } from './ui/devicePreparation.ts';
 import { CALENDAR_NATURAL_RECOMMENDED_PAGES, CALENDAR_GRAMMAR_PLAN } from './data/calendarReferencePlans.ts';
 import { calendarItemsByDate, reconcileCalendarRecord } from './application/calendar/reconcileCalendarSchedule.ts';
 import { synchronizeStoredCalendarSchedule } from './application/calendar/storedCalendarSchedule.ts';
@@ -91,7 +94,7 @@ import { CURRENT_STUDY_RECORD_SCHEMA_VERSION } from './storage/studyRecordCodec'
 import { CALENDAR_MATH_PLAN, CALENDAR_WEEK_MATH_TARGETS } from './data/mathCalendar';
 import { DIALOGUE_REVIEW_12_PAGE_MAP, DIALOGUE_REVIEW_34_PAGE_MAP, NEWKEY_12_PAGE_MAP, NEWKEY_34_PAGE_MAP } from './data/mathMaterialPageMaps';
 import { MATH_GRAND_SLAM_PAGE_MAP, naturalLecturePageMap } from './data/lecturePageMaps.ts';
-import { naturalNewKeyPageText } from './data/naturalMaterialPageMaps';
+import { BIOLOGY_MASTERY_UPPER_TITLE, biologyMasteryUpperPageText, naturalNewKeyPageText } from './data/naturalMaterialPageMaps';
 import { CALENDAR_NATURAL_INTEGRATION_DETAILS, CALENDAR_NATURAL_INTEGRATION_ITEMS, CALENDAR_NATURAL_PLAN } from './data/naturalCalendar';
 import { GSAT_ENGLISH_TITLES, SUPPLEMENT_ENGLISH_TITLES, isListeningTestBookTitle, LISTENING_TEST_BOOK_TITLE, LISTENING_TEST_MAX } from './data/englishBooks';
 import {
@@ -403,6 +406,7 @@ var CALENDAR_WRITING_TEST_PLAN={"2026-08-21":{"round":17,"focus":"基礎連接�
 var data=null;
 var dataLoadBase=null;
 var localVisibleRefreshPending=false;
+var wordKindPointer=null;
 var routineTimeMode='wake';
 var routineTimeDrafts={wake:{hour:'',minute:''},bedtime:{hour:'',minute:''}};
 var routineTimeSwitchTimer=null;
@@ -1154,6 +1158,13 @@ function cloudGoogleSetMessage(message,ok){
  output.textContent=message||'';output.hidden=!message;output.dataset.state=ok===false?'error':(ok===true?'ok':'busy');
  if(ok===false){var settings=id('connectionSettings'),toggle=settings&&settings.querySelector('.connection-settings-toggle');if(settings&&!settings.open&&toggle)toggle.click()}
 }
+function recordSaveFailureReason(){
+ var reason='無法確認紀錄已保存，請先按「儲存」查看原因。';
+ if(!data)reason='紀錄仍在載入，請稍後再試。';
+ else if(data.storageIssue)reason='當日的原始紀錄無法讀取，請先在連線設定下載原始備份並修復。';
+ else{var validation=validate();reason=validation.ok?(localRecordRepository.saveError()||reason):validation.msg}
+ return reason;
+}
 function saveGoogleLoginDraft(){
  if(!data)throw new GoogleAuthDraftError('當日讀書紀錄尚未載入完成，請稍候再登入。');
  if(data.storageIssue)throw new GoogleAuthDraftError(data.date+' 的原始讀書紀錄無法讀取，請先修復後再登入；原始資料仍保留。');
@@ -1162,6 +1173,10 @@ function saveGoogleLoginDraft(){
  if(!persist(false))throw new GoogleAuthDraftError('登入前無法保存當日讀書紀錄。'+(localRecordRepository.saveError()||'請先按「儲存」查看原因，再重新登入。')+' 目前畫面內容仍保留，請先不要關閉頁面。');
  return true;
 }
+window.addEventListener(DEVICE_DRAFT_SAVE,function(event){
+ try{if(!persist(false))event.detail.reject('目前輸入尚未儲存：'+recordSaveFailureReason());else recordSaveFeedback.clear()}
+ catch(error){event.detail.reject('目前輸入尚未儲存：'+(error&&error.message?error.message:recordSaveFailureReason()))}
+});
 async function cloudGoogleAuthenticate(){
  if(!cloudClient||!cloudGoogleAuthStorage||cloudAuthPending||cloudUser)return;
  if(cloudSessionRestoring){cloudGoogleSetMessage('登入狀態尚未確認，請確認瀏覽器允許此網站使用儲存空間，重新整理後再試；原有紀錄仍保留。',false);return}
@@ -1170,9 +1185,9 @@ async function cloudGoogleAuthenticate(){
   await beginGoogleAuthentication({
    auth:cloudClient.auth,storage:cloudGoogleAuthStorage,supabaseUrl:SUPABASE_URL,href:window.location.href,
    date:id('studyDate').value,currentUserId:function(){return cloudUser?cloudUser.id:null},
-   saveDraft:saveGoogleLoginDraft,redirect:function(url){window.location.assign(url)}
+   saveDraft:saveGoogleLoginDraft,beforeRedirect:function(){return captureDeviceRecords(store,STORE_PREFIX).then(function(){})},redirect:function(url){window.location.assign(url)}
   });
- }catch(error){cloudGoogleSetMessage(googleAuthErrorMessage(error),false)}
+ }catch(error){var message=googleAuthErrorMessage(error);cloudGoogleSetMessage(message,false);if(error instanceof GoogleAuthDraftError)recordSaveFeedback.show(message)}
  finally{setCloudAuthPending(false)}
 }
 async function cloudSignOut(){
@@ -1412,7 +1427,7 @@ async function calendarDisconnect(){
 
 function isEditingRecordControl(){
  var active=document.activeElement,tag=active&&active.tagName?String(active.tagName).toUpperCase():'';
- return (tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')&&active!==id('studyDate');
+ return wordKindPointer!==null||((tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')&&active!==id('studyDate'));
 }
 function setCloudVisibleRefreshPending(pending,options){
  cloudVisibleRefreshPending=!!pending;
@@ -2882,6 +2897,7 @@ function renderScienceFields(x,reviewMode){
  if(f.material==='好考點'&&(f.subject==='物理'||f.subject==='化學'))reference='<div class="field"><label>對應單元／章節</label><div class="small" data-science-auto>'+esc(goodPointCombinedText(f.subject,f.start,f.end))+'</div></div>';
  if(f.material==='123日的淬鍊'&&f.subject!=='混合')reference='<div class="field"><label>123日的淬鍊｜頁碼對應章節</label><div class="small" data-science-auto>'+esc(day123Text(f.subject,f.start,f.end))+'</div></div>';
  if(['生物','化學','物理','地科'].includes(f.subject)&&f.material==='新關鍵')reference='<div class="field"><label>新關鍵｜頁碼對應單元／主題</label><div class="small" data-science-auto>'+esc(naturalNewKeyPageText(f.subject,f.start,f.end))+'</div></div>';
+ if(f.subject==='生物'&&f.material===BIOLOGY_MASTERY_UPPER_TITLE)reference='<div class="field"><label>'+esc(BIOLOGY_MASTERY_UPPER_TITLE)+'／涵蓋主題與要點</label><div class="small" data-science-auto>'+esc(biologyMasteryUpperPageText(f.start,f.end))+'</div></div>';
  if(f.material==='領航'||f.material==='優勢'||f.material==='逆轉勝')reference='<div class="field"><label>'+esc(f.material)+'｜頁碼對應單元／章節</label><div class="small" data-science-auto>'+esc(lectureNaturalText(f.subject,f.material,f.start,f.end))+'</div></div>';
  if(f.subject==='混合'&&f.material==='複習週記')reference='<div class="field"><label>對應章節</label><div class="small" data-science-auto>'+esc(naturalReviewText(x))+'</div></div>';
  if(reference)h+=renderStudyReference(reference);
@@ -3642,6 +3658,7 @@ function refreshAuto(card,x){
   if(x.f.material==='好考點'){applyGoodPoint(x.f);if(s)s.textContent=goodPointCombinedText(x.f.subject,x.f.start,x.f.end)}
   else if(x.f.material==='123日的淬鍊'){if(s)s.textContent=day123Text(x.f.subject,x.f.start,x.f.end)}
   else if(['生物','化學','物理','地科'].includes(x.f.subject)&&x.f.material==='新關鍵'){if(s)s.textContent=naturalNewKeyPageText(x.f.subject,x.f.start,x.f.end)}
+  else if(x.f.subject==='生物'&&x.f.material===BIOLOGY_MASTERY_UPPER_TITLE){if(s)s.textContent=biologyMasteryUpperPageText(x.f.start,x.f.end)}
   else if(x.f.material==='領航'||x.f.material==='優勢'||x.f.material==='逆轉勝'){applyLectureNatural(x.f);if(s)s.textContent=lectureNaturalText(x.f.subject,x.f.material,x.f.start,x.f.end)}
   else if(x.f.subject==='混合'){applyNaturalReview(x);if(s)s.textContent=naturalReviewText(x)}
  }
@@ -3796,7 +3813,8 @@ function selectEnglishReviewWordKind(item,control){
  if(['word','combination','sentence'].indexOf(kind)<0)return;
  current.fixedCombination=kind==='combination';current.beautifulSentences=kind==='sentence';
  if(kind!=='word')delete current.vocabularyLookupPending;
- propagateDailyWorkField(item,'words',words);persist(false);
+ propagateDailyWorkField(item,'words',words);
+ if(persist(false)&&(localVisibleRefreshPending||cloudVisibleRefreshPending))writeHeader();
  var switcher=control.closest('[data-word-kind-switch]');if(!switcher)return;
  switcher.dataset.active=kind==='word'?'0':(kind==='combination'?'1':'2');
  switcher.querySelectorAll('[data-word-kind]').forEach(function(button){button.setAttribute('aria-pressed',button.getAttribute('data-word-kind')===kind?'true':'false')});
@@ -4337,7 +4355,7 @@ function itemDetails(x){
  }
  else if(x.type==='magazine'){if(isFixedMagazine(x)){s+='｜'+ensureMagazineEntries(x).map(function(r,i){return'第'+(i+1)+'筆：'+line(r.name)+'｜'+line(r.month)+'月號｜Unit '+line(r.unit)+'｜'+line(r.minutes)+' 分鐘'}).join('；')}else s+='｜'+line(f.name)+'｜'+line(f.month)+'月號｜Unit '+line(f.unit)}
  else if(x.type==='chineseReading'){if(f.kind==='writing')s+='｜寫作｜題目：'+line(f.topic)+'｜分數：'+line(f.score)+'｜題型：'+line(f.writingType)+'｜改進方向：'+line(f.improvement);else if(f.kind==='reading')s+='｜古今悅讀一百｜第'+line(f.round)+'回｜進度：'+(f.progress?'✓':'—')+'｜批改：'+(f.graded?'✓':'—')+'｜訂正：'+(f.corrected?'✓':'—');else if(f.kind==='book')s+='｜'+line(f.book)+'｜頁碼：第'+line(f.start)+'頁～第'+line(f.end)+'頁｜對應：'+bookPageText(f.book,f.start,f.end);else s+='｜國文項目：未選擇'}
- else if(x.type==='scienceReview'){if(isCalendarNaturalIntegration(x)){var ce=ensureCalendarNaturalIntegrationEntries(x,(data&&data.date)||'');s+='｜Calendar主題：'+line(f.calendarTopic)+'｜分科項目：'+ce.map(function(c){return(c.done?'✓ ':'— ')+c.subject+'｜123日的淬鍊｜'+line(c.pageText)+'｜對應章節：'+line(c.chapterText)}).join('；')}else{normalizeScience(f);s+='｜科目：'+line(f.subject);if(isCalendarNatural(x)&&f.calendarTopic)s+='｜Calendar主題：'+line(f.calendarTopic);s+='｜講義：'+line(f.material)+'｜頁數：第'+line(f.start)+'頁到第'+line(f.end)+'頁';if(f.material==='好考點')s+='｜對應：'+goodPointCombinedText(f.subject,f.start,f.end);if(f.material==='123日的淬鍊'){var d123=day123Matches(f.subject,f.start,f.end);if(d123.length)s+='｜對應：'+day123Text(f.subject,f.start,f.end)}if(['生物','化學','物理','地科'].includes(f.subject)&&f.material==='新關鍵')s+='｜對應：'+naturalNewKeyPageText(f.subject,f.start,f.end);if(f.material==='領航'||f.material==='優勢'||f.material==='逆轉勝')s+='｜對應：'+lectureNaturalText(f.subject,f.material,f.start,f.end);if(f.subject==='混合')s+='｜章節：'+line(f.chapter);s+='｜進度：'+(f.progress?'✓':'—')+'｜批改：'+(f.graded?'✓':'—')+'｜訂正：'+(f.corrected?'✓':'—');if(f.corrected)s+='｜錯因／不熟觀念：'+line(f.reason)}}
+ else if(x.type==='scienceReview'){if(isCalendarNaturalIntegration(x)){var ce=ensureCalendarNaturalIntegrationEntries(x,(data&&data.date)||'');s+='｜Calendar主題：'+line(f.calendarTopic)+'｜分科項目：'+ce.map(function(c){return(c.done?'✓ ':'— ')+c.subject+'｜123日的淬鍊｜'+line(c.pageText)+'｜對應章節：'+line(c.chapterText)}).join('；')}else{normalizeScience(f);s+='｜科目：'+line(f.subject);if(isCalendarNatural(x)&&f.calendarTopic)s+='｜Calendar主題：'+line(f.calendarTopic);s+='｜講義：'+line(f.material)+'｜頁數：第'+line(f.start)+'頁到第'+line(f.end)+'頁';if(f.material==='好考點')s+='｜對應：'+goodPointCombinedText(f.subject,f.start,f.end);if(f.material==='123日的淬鍊'){var d123=day123Matches(f.subject,f.start,f.end);if(d123.length)s+='｜對應：'+day123Text(f.subject,f.start,f.end)}if(['生物','化學','物理','地科'].includes(f.subject)&&f.material==='新關鍵')s+='｜對應：'+naturalNewKeyPageText(f.subject,f.start,f.end);if(f.subject==='生物'&&f.material===BIOLOGY_MASTERY_UPPER_TITLE)s+='｜對應：'+biologyMasteryUpperPageText(f.start,f.end);if(f.material==='領航'||f.material==='優勢'||f.material==='逆轉勝')s+='｜對應：'+lectureNaturalText(f.subject,f.material,f.start,f.end);if(f.subject==='混合')s+='｜章節：'+line(f.chapter);s+='｜進度：'+(f.progress?'✓':'—')+'｜批改：'+(f.graded?'✓':'—')+'｜訂正：'+(f.corrected?'✓':'—');if(f.corrected)s+='｜錯因／不熟觀念：'+line(f.reason)}}
  else if(x.type==='socialStudy'){var socialBook=canonicalPageMappedBook(f.book);s+='｜科目：'+line(f.subject)+'｜教材：'+line(socialBook?String(socialBook).replace(/^(?:公民|歷史|地理)｜/,''):f.book)+'｜頁碼：第'+line(f.start)+'頁～第'+line(f.end)+'頁';if(socialBook)s+='｜對應：'+bookPageText(socialBook,f.start,f.end);s+='｜進度：'+(f.progress?'✓':'—')+'｜批改：'+(f.graded?'✓':'—')+'｜訂正：'+(f.corrected?'✓':'—');if(f.corrected)s+='｜錯因／不熟觀念：'+line(f.reason)}
  else if(x.type==='mock')s+='｜科目：'+(isLockedEnglishMock(x)?'英文':line(f.subject))+'｜'+line(f.year)+' '+line(f.exam)+' '+line(f.round)+'｜狀態：'+line(f.status)+'｜錯因／不熟觀念：'+line(f.reason);
  else if(numberedStudyScope(x))s+='｜'+line(f.title||f.book)+'｜'+(numberedStudyScope(x).kind==='unit'?bookUnitText(x):numberedScopeText(x));
@@ -4647,11 +4665,12 @@ function setSaveButtonState(state){
  if(state==='local'||state==='success'||state==='error')saveFeedbackTimer=setTimeout(function(){setSaveButtonState('idle')},state==='error'?4000:3000);
 }
 function saveCurrentRecord(){
+ recordSaveFeedback.clear();
  var button=id('saveBtn');if(button&&button.dataset.state==='saving')return;
  setSaveButtonState('saving');id('status').textContent='正在儲存…';
  setTimeout(async function(){
   var ok=persist(true),savingDate=data&&data.date;updateSummary();
-  if(!ok){setSaveButtonState('error');return}
+  if(!ok){recordSaveFeedback.show(recordSaveFailureReason());setSaveButtonState('error');return}
   if(cloudUser&&cloudClient&&currentStorageIsUserScoped()&&!cloudBootstrapPending&&savingDate){
    id('status').textContent='已儲存本機；正在同步 '+savingDate+' 的完整紀錄到雲端…';
    queueCloudSave(readStoredRecord(savingDate),true,'manual');
@@ -4700,6 +4719,21 @@ id('calendarDisconnectBtn').addEventListener('click',calendarDisconnect);
 var connectionSettingsPanel=id('connectionSettings');
 var connectionSettingsSummary=connectionSettingsPanel.querySelector(':scope > summary');
 if(connectionSettingsSummary)setupConnectionSettingsMotion(connectionSettingsPanel,connectionSettingsSummary);
+// Preserve the pressed button until click commits; Safari need not focus buttons.
+document.addEventListener('pointerdown',function(event){
+ var target=event.target;
+ if(event.button===0&&event.isPrimary!==false&&target.closest&&target.closest('[data-word-kind-switch]'))wordKindPointer={pointerId:event.pointerId};
+},true);
+function finishWordKindPointer(event){
+ var pressed=wordKindPointer;if(!pressed||(event&&event.pointerId!==pressed.pointerId))return;
+ setTimeout(function(){
+  if(wordKindPointer!==pressed)return;
+  wordKindPointer=null;applyPendingVisibleCloudRefresh();refreshVisibleRecordFromLocalChange();
+ },0);
+}
+document.addEventListener('pointerup',finishWordKindPointer,true);
+document.addEventListener('pointercancel',finishWordKindPointer,true);
+window.addEventListener('blur',function(){finishWordKindPointer()});
 document.addEventListener('focusout',function(){setTimeout(function(){applyPendingVisibleCloudRefresh();refreshVisibleRecordFromLocalChange()},0)});
 document.addEventListener('focusin',function(e){if(e.target.matches&&e.target.matches('[data-word-text]'))wordInputCommits.focus(e.target,{prefix:STORE_PREFIX,date:data.date})});
 document.addEventListener('focusout',function(e){
@@ -4741,5 +4775,6 @@ pendingSyncDialog=initializePendingSyncDialog(id('cloudPendingDialog'),pendingSy
 statusFeedbackRefresh=initializeStatusFeedback(id('statusFeedback'),id('status'),id('statusAcknowledgeBtn'),id('connectionSettings').querySelector('.connection-settings-content'),store,function(text){
  return{scope:STORE_PREFIX,issueKey:text.indexOf('對照')>=0?JSON.stringify(rangeCompletionFailures.map(function(failure){return[failure.date,failure.reason]}).sort()):''};
 },function(){var target=id('cloudPendingDetailsBtn');if(!target||target.hidden)target=id('saveBtn');if(target)target.focus({preventScroll:true})});
+var recordSaveFeedback=initializeRecordSaveFeedback(id('recordSaveFailure'));
 id('cloudPendingDetailsBtn').addEventListener('click',function(event){event.preventDefault();event.stopPropagation();refreshPendingSyncDetails();pendingSyncDialog.open()});
 id('studyDate').value=requestedStudyDate(window.location.search)||dateString(new Date());updateImportBackupButton();initCloud();

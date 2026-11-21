@@ -98,7 +98,7 @@ test('overdue task page filters subjects and persists skip without marking compl
 
   await page.goto('/');
   await navigateSite(page, 'todo.html');
-  await expect(page.getByRole('heading', { name: '待辦事項' })).toBeVisible();
+  await expect(page.getByRole('main', { name: '待辦事項', exact: true })).toBeVisible();
   await expect(page.locator('.todo-card')).toHaveCount(2);
   await expect(page.getByRole('heading', { name: '英文訂正與搭配詞整理' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: '數學講義題目：理解檢查＋錯題標記＋訂正' })).toHaveCount(0);
@@ -361,7 +361,7 @@ test('todo page preserves a focused manual-minute draft when leaving the origina
   await minutes.fill('37.5');
 
   await page.goForward();
-  await expect(page.getByRole('heading', { name: '待辦事項' })).toBeVisible();
+  await expect(page.getByRole('main', { name: '待辦事項', exact: true })).toBeVisible();
   await expandTodoCard(page.locator('.todo-card'));
   await expect(page.getByLabel('原日期時間同步測試的學習時間')).toHaveValue('37.5');
 });
@@ -482,7 +482,7 @@ test('English vocabulary review sorts entries and persists editable parts of spe
   });
 
   await navigateSite(page, 'vocabulary.review.html');
-  await expect(page.getByRole('heading', { name: '英文單字複習' })).toBeVisible();
+  await expect(page.getByRole('main', { name: '英文單字複習', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '隱藏中文', exact: true }).click();
   const links = page.locator('.vocabulary-word-link');
   await expect(links).toHaveCount(2);
@@ -1354,7 +1354,7 @@ test('learning summary uses one week/month control for the complete page', async
     }));
   });
   await page.reload();
-  await expect(page.getByRole('heading', { name: '週／月總結' })).toBeVisible();
+  await expect(page.getByRole('main', { name: '週／月總結', exact: true })).toBeVisible();
   await expect(page.locator('#summaryModeSwitch')).toHaveCount(1);
   await expect(page.locator('#summaryCalendar .summary-day')).toHaveCount(7);
   await expect(page.locator('#calendarTitle')).toHaveText('週曆');
@@ -1422,15 +1422,16 @@ test('learning summary uses one week/month control for the complete page', async
     const controls = node.querySelector('.summary-view-controls')!.getBoundingClientRect();
     const header = node.getBoundingClientRect();
     return {
-      headingFontSize: getComputedStyle(node.querySelector('h1')!).fontSize,
-      controlsCenter: controls.left + controls.width / 2,
-      headerCenter: header.left + header.width / 2,
+      hasHeading: node.querySelector('h1') !== null,
+      controlsLeft: controls.left, controlsRight: controls.right,
+      headerLeft: header.left, headerRight: header.right,
     };
   });
-  expect(mobileHeader.headingFontSize).toBe('28px');
+  expect(mobileHeader.hasHeading).toBe(false);
   await expect(page.locator('.summary-back')).toHaveCount(0);
   await expect(page.locator('.site-mobile-bar')).toBeVisible();
-  expect(Math.abs(mobileHeader.controlsCenter - mobileHeader.headerCenter)).toBeLessThan(3);
+  expect(mobileHeader.controlsLeft).toBeGreaterThanOrEqual(mobileHeader.headerLeft);
+  expect(mobileHeader.controlsRight).toBeLessThanOrEqual(mobileHeader.headerRight);
   await page.locator('[data-summary-subject="英文"]').click();
   await expect(page.locator('#summarySubjectDistribution')).toHaveClass(/animate-detail-entry/);
   await page.waitForTimeout(420);

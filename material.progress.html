@@ -1,24 +1,23 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <script src="./page-transitions.js?v=171.6.0-public.66"></script>
-  <link rel="stylesheet" href="./site-shell.css?v=171.6.0-public.51">
+  <script src="./page-transitions.js?v=171.6.0-public.67"></script>
+  <link rel="stylesheet" href="./site-shell.css?v=171.6.0-public.67">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   
   <meta name="theme-color" content="#f5f8fc" />
-  <link rel="icon" type="image/png" href="./book.png" />
-  <link rel="apple-touch-icon" href="./book.png" />
+  <link rel="icon" href="./icons/app-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/app-192.png">
   <title>每日讀書完成度紀錄卡</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="讀書紀錄卡">
+<meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
-  <main class="progress-page">
-    <header class="progress-page-header">
-      <div>
-        <h1>教材進度圖</h1>
-        <p>查看教材完成比例，並在同一頁新增與管理教材目錄。</p>
-      </div>
-    </header>
+  <main class="progress-page" aria-label="教材進度圖">
 
     <div class="subject-switch" id="subjectSwitch" role="tablist" aria-label="切換教材科目" data-active="2">
       <span class="subject-switch-indicator" aria-hidden="true"></span>

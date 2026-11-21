@@ -5,7 +5,8 @@ for (const width of [360, 1440]) test(`home information and reflection retain da
   await page.clock.setFixedTime(new Date('2026-11-08T12:00:00+08:00'));
   await page.setViewportSize({ width, height: 900 });
   await page.goto('/');
-  await expect(page.locator('.home-brand h1')).toHaveText('每日讀書完成度紀錄卡');
+  await expect(page.locator('main')).toHaveAttribute('aria-label', '每日讀書紀錄');
+  await expect(page.locator('main > .app-header')).toHaveCount(0);
   await expect(page.locator('[data-home-date], [data-home-date-label], .app-header input[type="date"]')).toHaveCount(0);
   await expect(page.locator('#studyDate')).toHaveValue('2026-11-08');
   await expect(page.locator('#routineDisclosure')).toBeHidden();
@@ -69,6 +70,7 @@ for (const width of [360, 1440]) test(`home information and reflection retain da
   await page.locator('#notes').blur();
   await page.locator('[data-home-save]').click();
   await expect(page.locator('#saveBtn')).toHaveAttribute('data-state','error');
+  await expect(page.locator('#recordSaveFailure')).toBeVisible();
   await expect(page.locator('#saveBtn [data-ui-icon="triangle-exclamation-point"] svg')).toBeVisible();
   await expect(page.locator('[data-home-save] [data-ui-icon="triangle-exclamation-point"] svg')).toBeVisible();
   await expect(page.locator('#saveBtn')).toHaveCSS('background-color','rgb(185, 28, 28)');
@@ -81,6 +83,7 @@ for (const width of [360, 1440]) test(`home information and reflection retain da
   await expect(page.locator('#saveBtn [data-ui-icon="save-check"] svg')).toBeVisible();
   await expect(page.locator('#saveBtn')).toHaveCSS('background-color','rgb(4, 120, 87)');
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('study-v11:guest:2026-11-08')!).notes)).toBe('等待重試的草稿');
+  await expect(page.locator('#recordSaveFailure')).toBeHidden();
   await selectStudyDate(page, '2026-11-07');
   await expect(page.locator('#studyDate')).toHaveValue('2026-11-07');
   await expect(page.locator('.site-rail-date [data-rail-date]')).toHaveText('11.07');
