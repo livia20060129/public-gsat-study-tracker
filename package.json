@@ -1,7 +1,7 @@
 {
   "name": "gsat-study-tracker-public",
   "private": true,
-  "version": "171.6.0-public.67",
+  "version": "171.6.0-public.68",
   "type": "module",
   "scripts": {
     "validate:env": "node scripts/validate-public-env.mjs",
@@ -22,6 +22,7 @@
     "test:edge": "deno test --allow-env --allow-read --config supabase/functions/google-calendar/deno.json supabase/tests",
     "test:pwa": "npm run build && playwright test e2e/offlineApp.spec.ts e2e/installableApp.spec.ts",
     "check:app": "node --experimental-strip-types scripts/checkAppRelease.ts",
+    "check:search:live": "node --experimental-strip-types scripts/checkSearchHosting.ts",
     "check:app:live": "node --experimental-strip-types scripts/checkLiveAppRelease.ts"
   },
   "devDependencies": {
